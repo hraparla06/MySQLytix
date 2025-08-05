@@ -1,31 +1,52 @@
-# MySQL Aurora Monitoring Dashboard
+# MySQL Aurora Monitoring Dashboard with AI-Powered Query Optimization
 
-A production-ready monitoring dashboard for MySQL Aurora databases deployed on Amazon EKS, featuring real-time metrics, query analysis, and index optimization.
+A comprehensive Next.js web application that provides real-time monitoring and AI-powered optimization for MySQL/Aurora databases in AWS environments. Features cutting-edge AI integration using AWS SageMaker and Qwen2.5-Coder for intelligent query optimization.
 
-## Features
+## 🚀 Key Features
 
+- 🤖 **AI-Powered Query Optimization** - Advanced query analysis using AWS SageMaker with Qwen2.5-Coder-7B-Instruct model
+- 🎯 **Performance Scoring** - AI-generated performance scores (0-100) with detailed reasoning
 - 🔍 **Real-time CloudWatch Metrics** - Monitor CPU, memory, connections, and I/O across Aurora instances
-- 🐌 **Slow Query Analysis** - Identify and optimize queries with Performance Insights integration
-- 📊 **Index Management** - Find unused indexes, duplicates, and get optimization recommendations
-- 💾 **S3 Data Export** - Manage Aurora snapshot exports and cross-account access
-- 🔐 **Auth0 Integration** - Secure RBAC authentication and user management
-- ⚡ **Production-Ready** - Error boundaries, rate limiting, caching, and comprehensive logging
+- 🐌 **Intelligent Slow Query Analysis** - AI-enhanced query analysis with optimization recommendations
+- 📊 **Smart Index Management** - AI-suggested index optimizations and unused index detection
+- 💾 **S3 Data Export** - Automated Aurora snapshot exports with lifecycle management
+- 🔐 **Enterprise Authentication** - Auth0 integration with SSO and role-based access control
+- ⚡ **Production-Ready Architecture** - TypeScript, error boundaries, rate limiting, and comprehensive logging
+
+## 🤖 AI Query Optimization
+
+### Powered by AWS SageMaker & Qwen2.5-Coder
+
+The flagship feature of this dashboard is its AI-powered query optimization system that provides:
+
+- **Intelligent Analysis**: Uses Qwen2.5-Coder-7B-Instruct model for advanced SQL analysis
+- **Performance Scoring**: 0-100 performance scores with detailed reasoning
+- **Optimization Recommendations**: Specific SQL commands and index suggestions
+- **Risk Assessment**: Implementation effort and risk level analysis
+- **Business Impact**: Translation of technical improvements to business value
+
+### How It Works
+
+1. **Query Input**: Submit any MySQL query for analysis
+2. **AI Processing**: SageMaker endpoint processes query with execution context
+3. **Smart Analysis**: AI examines EXPLAIN plans, schema, and usage patterns
+4. **Actionable Recommendations**: Receive specific optimization suggestions with confidence scores
 
 ## Quick Start
 
 ### Prerequisites
 
-- Node.js 18+ and npm/pnpm
-- AWS account with RDS Aurora, CloudWatch access
-- MySQL Aurora cluster deployed on Amazon EKS
-- (Optional) OpenSearch cluster for index usage analytics
-- (Optional) Auth0 account for authentication
+- Node.js 18+ and npm/pnpm/yarn
+- AWS account with SageMaker, CloudWatch, and RDS access
+- MySQL/Aurora database instance
+- AWS SageMaker endpoint with Qwen2.5-Coder model deployed
+- (Optional) Auth0 account for enterprise authentication
 
 ### Installation
 
 1. **Clone and install dependencies**:
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/HRaparla_rockfoc/mysql-monitoring-dashboard.git
    cd mysql-monitoring-dashboard
    npm install
    ```
@@ -37,19 +58,36 @@ A production-ready monitoring dashboard for MySQL Aurora databases deployed on A
    
    Edit `.env.local` with your configuration:
    ```env
-   # AWS Configuration
-   AWS_REGION=us-east-1
-   AWS_ACCESS_KEY_ID=your_access_key_here
-   AWS_SECRET_ACCESS_KEY=your_secret_key_here
+   # AWS Configuration (using AWS CLI profile - no hardcoded credentials)
+   AWS_REGION=us-east-2
+   AWS_PROFILE=default
    
-   # RDS Configuration
-   RDS_INSTANCE_IDENTIFIER=your-aurora-instance-id
-   DATABASE_URL=mysql://username:password@host:3306/database
+   # MySQL/Aurora Database Configuration
+   DATABASE_URL=mysql://username:password@host:port/database
+   DB_HOST=your-database-host
+   DB_PORT=3306
+   DB_USER=your-username
+   DB_PASSWORD=your-password
+   DB_NAME=your-database
    
-   # Optional: OpenSearch for index analytics
-   OPENSEARCH_ENDPOINT=https://your-domain.region.es.amazonaws.com
-   OPENSEARCH_USERNAME=your_username
-   OPENSEARCH_PASSWORD=your_password
+   # AWS SageMaker AI Configuration
+   SAGEMAKER_ENDPOINT_NAME=jumpstart-dft-hf-llm-qwen2-5-coder-*
+   AI_PROVIDER=sagemaker
+   AI_MODEL_NAME=qwen2.5-coder-7b-instruct
+   AI_MAX_TOKENS=4096
+   AI_TEMPERATURE=0.7
+   ENABLE_AI_RECOMMENDATIONS=true
+   
+   # Auth0 Configuration (Optional)
+   AUTH0_SECRET=your-auth0-secret
+   AUTH0_DOMAIN=https://sso.test.authrock.com
+   AUTH0_CLIENT_ID=your-client-id
+   AUTH0_CLIENT_SECRET=your-client-secret
+   AUTH0_AUDIENCE=your-audience
+   
+   # S3 Configuration
+   S3_BUCKET_NAME=your-s3-bucket-name
+   S3_REGION=us-east-2
    ```
 
 3. **Start the development server**:
@@ -62,9 +100,15 @@ A production-ready monitoring dashboard for MySQL Aurora databases deployed on A
 
 ## Production Deployment
 
-### Environment Setup
+### AWS Prerequisites
 
-1. **AWS IAM Permissions** - Ensure your AWS credentials have the following permissions:
+1. **SageMaker Endpoint** - Deploy Qwen2.5-Coder model:
+   ```bash
+   # Use AWS SageMaker JumpStart to deploy Qwen2.5-Coder-7B-Instruct
+   # Note the endpoint name for configuration
+   ```
+
+2. **IAM Permissions** - Ensure your AWS credentials/role have the following permissions:
    ```json
    {
      "Version": "2012-10-17",
@@ -72,13 +116,17 @@ A production-ready monitoring dashboard for MySQL Aurora databases deployed on A
        {
          "Effect": "Allow",
          "Action": [
+           "sagemaker:InvokeEndpoint",
            "cloudwatch:GetMetricStatistics",
            "cloudwatch:ListMetrics",
            "rds:DescribeDBInstances",
            "rds:DescribeDBLogFiles",
            "rds:DownloadDBLogFilePortion",
            "pi:GetResourceMetrics",
-           "pi:DescribeDimensionKeys"
+           "pi:DescribeDimensionKeys",
+           "s3:GetObject",
+           "s3:PutObject",
+           "s3:ListBucket"
          ],
          "Resource": "*"
        }
@@ -86,14 +134,14 @@ A production-ready monitoring dashboard for MySQL Aurora databases deployed on A
    }
    ```
 
-2. **Aurora Configuration** - Enable slow query logging:
+3. **Aurora Configuration** - Enable slow query logging:
    ```sql
    SET GLOBAL slow_query_log = 'ON';
    SET GLOBAL long_query_time = 2;
    SET GLOBAL log_queries_not_using_indexes = 'ON';
    ```
 
-3. **Performance Insights** - Enable Performance Insights for your Aurora cluster:
+4. **Performance Insights** - Enable Performance Insights for your Aurora cluster:
    ```bash
    aws rds modify-db-instance \
      --db-instance-identifier your-instance-id \
@@ -101,53 +149,102 @@ A production-ready monitoring dashboard for MySQL Aurora databases deployed on A
      --performance-insights-retention-period 7
    ```
 
-### Kubernetes Deployment
+### Next.js Deployment
+
+#### Option 1: EC2 Deployment (Recommended)
+
+1. **Create EC2 instance** with appropriate IAM role
+2. **Install Node.js and dependencies**:
+   ```bash
+   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+   sudo apt-get install -y nodejs
+   ```
+
+3. **Deploy application**:
+   ```bash
+   git clone https://github.com/HRaparla_rockfoc/mysql-monitoring-dashboard.git
+   cd mysql-monitoring-dashboard
+   npm install
+   npm run build
+   npm start
+   ```
+
+4. **Configure process manager**:
+   ```bash
+   npm install -g pm2
+   pm2 start ecosystem.config.js
+   pm2 startup
+   pm2 save
+   ```
+
+#### Option 2: Vercel Deployment
+
+1. **Connect GitHub repository** to Vercel
+2. **Configure environment variables** in Vercel dashboard
+3. **Deploy automatically** on git push
+
+#### Option 3: Docker Deployment
 
 1. **Build Docker image**:
    ```bash
    docker build -t mysql-monitoring-dashboard .
    ```
 
-2. **Deploy to EKS**:
+2. **Run container**:
    ```bash
-   kubectl apply -f k8s/
+   docker run -p 3000:3000 --env-file .env.local mysql-monitoring-dashboard
    ```
-
-3. **Configure ingress and SSL**:
-   - Set up ALB ingress controller
-   - Configure ACM certificates
-   - Update DNS records
 
 ### Production Features
 
-#### Error Handling
-- **Error Boundaries**: React components wrapped with error boundaries for graceful failure handling
-- **API Error Responses**: Standardized error responses with proper HTTP status codes
-- **Logging**: Comprehensive logging with structured JSON format
+#### AI Integration
+- **SageMaker Endpoint**: Qwen2.5-Coder-7B-Instruct model for query optimization
+- **Intelligent Parsing**: Advanced response processing and recommendation extraction
+- **Fallback Handling**: Graceful degradation when AI service is unavailable
+- **Performance Monitoring**: AI response time tracking and optimization
 
 #### Security
+- **No Hardcoded Credentials**: Uses AWS CLI profiles and IAM roles
+- **Auth0 Integration**: Enterprise SSO with role-based access control
 - **Rate Limiting**: API endpoints protected with configurable rate limits
 - **Security Headers**: CSP, XSS protection, and other security headers
 - **Input Validation**: SQL injection and XSS protection
-- **Auth0 Integration**: RBAC with role-based access control
 
-#### Performance
-- **Caching**: Intelligent caching for expensive CloudWatch and RDS queries
+#### Performance & Reliability
 - **Connection Pooling**: Optimized database connection management
-- **CDN Integration**: Static asset optimization
+- **Intelligent Caching**: Multi-layer caching for expensive operations
+- **Error Boundaries**: React components wrapped for graceful failure handling
+- **TypeScript**: Full type safety throughout the application
+- **Comprehensive Logging**: Structured logging with performance monitoring
 
-#### Monitoring
-- **Health Checks**: `/api/health` endpoint for load balancer health checks
-- **Metrics Export**: Prometheus-compatible metrics endpoint
-- **Alerting**: Integration with Slack and PagerDuty
+#### Monitoring & Observability
+- **Health Checks**: `/api/health` and `/api/ai/sagemaker-optimization` endpoints
+- **Performance Metrics**: AI response times and database query performance
+- **Error Tracking**: Comprehensive error logging and monitoring
 
 ## API Endpoints
 
+### AI Optimization
+- `POST /api/ai/sagemaker-optimization` - AI-powered query optimization analysis
+- `GET /api/ai/sagemaker-optimization` - AI service health check
+
+### Monitoring & Metrics
 - `GET /api/metrics/cloudwatch` - CloudWatch metrics for Aurora instances
 - `GET /api/metrics/slow-queries` - Slow query logs from RDS Performance Insights
 - `GET /api/metrics/opensearch` - Index usage analytics from OpenSearch
+
+### Database Analysis
+- `POST /api/explain-analysis` - Query EXPLAIN plan analysis
+- `GET /api/query-optimization/test` - Test query optimization endpoints
+
+### System Health
 - `GET /api/health` - Application health check
-- `GET /api/metrics` - Prometheus metrics export
+- `GET /api/system/health` - Comprehensive system health status
+
+### Exports & Data Management
+- `GET /api/exports/list` - List S3 exports
+- `POST /api/exports/start` - Start new export job
+- `GET /api/exports/status/[id]` - Check export status
 
 ## Configuration
 
@@ -156,69 +253,159 @@ A production-ready monitoring dashboard for MySQL Aurora databases deployed on A
 | Variable | Description | Required |
 |----------|-------------|----------|
 | `AWS_REGION` | AWS region for services | Yes |
-| `AWS_ACCESS_KEY_ID` | AWS access key | Yes |
-| `AWS_SECRET_ACCESS_KEY` | AWS secret key | Yes |
-| `RDS_INSTANCE_IDENTIFIER` | Aurora instance identifier | Yes |
+| `AWS_PROFILE` | AWS CLI profile for authentication | Yes |
+| `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint for AI model | Yes |
 | `DATABASE_URL` | MySQL connection string | Yes |
-| `OPENSEARCH_ENDPOINT` | OpenSearch cluster endpoint | No |
+| `DB_HOST` | Database hostname | Yes |
+| `DB_USER` | Database username | Yes |
+| `DB_PASSWORD` | Database password | Yes |
+| `DB_NAME` | Database name | Yes |
 | `AUTH0_SECRET` | Auth0 application secret | No |
-| `REDIS_URL` | Redis connection for caching | No |
+| `AUTH0_DOMAIN` | Auth0 domain | No |
+| `AUTH0_CLIENT_ID` | Auth0 client ID | No |
+| `AUTH0_CLIENT_SECRET` | Auth0 client secret | No |
+| `S3_BUCKET_NAME` | S3 bucket for exports | No |
+| `AI_MAX_TOKENS` | Max tokens for AI responses | No |
+| `AI_TEMPERATURE` | AI model temperature | No |
+
+### AI Model Configuration
+
+Configure AI behavior in your environment:
+```env
+AI_PROVIDER=sagemaker
+AI_MODEL_NAME=qwen2.5-coder-7b-instruct
+AI_MAX_TOKENS=4096
+AI_TEMPERATURE=0.7
+ENABLE_AI_RECOMMENDATIONS=true
+```
 
 ### Rate Limiting
 
 Configure rate limits in `lib/rate-limit.ts`:
+- AI Optimization: 10 requests per 5 minutes
 - CloudWatch: 30 requests per 5 minutes
 - Slow Queries: 20 requests per 10 minutes
-- OpenSearch: 15 requests per 15 minutes
 
 ### Caching
 
 Cache TTL configuration in `lib/cache.ts`:
+- AI Responses: 10 minutes
 - CloudWatch Metrics: 5 minutes
 - Slow Queries: 2 minutes
-- Index Analysis: 30 minutes
 
 ## Development
+
+### Technology Stack
+
+- **Frontend**: Next.js 14 with App Router, TypeScript, Tailwind CSS
+- **UI Components**: shadcn/ui component library
+- **Backend**: Next.js API routes with Node.js
+- **AI Integration**: AWS SageMaker with Qwen2.5-Coder-7B-Instruct
+- **Database**: MySQL/Aurora with connection pooling
+- **Authentication**: Auth0 with enterprise SSO
+- **Cloud Services**: AWS (CloudWatch, S3, RDS, SageMaker)
+- **Deployment**: Vercel, EC2, or Docker
 
 ### Project Structure
 ```
 ├── app/                    # Next.js app router
 │   ├── api/               # API routes
+│   │   ├── ai/           # AI optimization endpoints
+│   │   ├── metrics/      # Monitoring endpoints
+│   │   ├── exports/      # S3 export management
+│   │   └── health/       # Health check endpoints
 │   ├── aurora-metrics/    # CloudWatch metrics page
-│   ├── query-analysis/    # Slow query analysis page
+│   ├── query-analysis/    # Query optimization page
 │   ├── index-analysis/    # Index optimization page
 │   └── s3-exports/        # S3 export management page
 ├── components/            # React components
-│   ├── ui/               # Shadcn UI components
+│   ├── ui/               # shadcn UI components
+│   ├── query-optimizer/  # AI optimization components
 │   └── error-boundary.tsx # Error handling
-├── hooks/                 # React Query hooks
-├── lib/                   # Utilities
+├── hooks/                 # Custom React hooks
+│   ├── use-ai-optimization.ts # AI integration hooks
+│   ├── use-metrics.ts    # Monitoring hooks
+│   └── use-exports.ts    # Export management hooks
+├── lib/                   # Core utilities and services
+│   ├── ai/               # AI integration services
+│   │   └── sagemaker-optimizer.ts # SageMaker service
 │   ├── cache.ts          # Caching layer
 │   ├── rate-limit.ts     # Rate limiting
+│   ├── mysql-connection.ts # Database connection
 │   └── logger.ts         # Logging utilities
+├── types/                 # TypeScript type definitions
 └── public/               # Static assets
 ```
 
 ### Adding New Features
 
-1. **New Metrics**: Add to `hooks/use-metrics.ts` and create API route
-2. **New Dashboard Section**: Create page in `app/` directory
-3. **New API Endpoint**: Add to `app/api/` with rate limiting and caching
+1. **New AI Capabilities**: Extend `lib/ai/sagemaker-optimizer.ts` with additional analysis
+2. **New Metrics**: Add to `hooks/use-metrics.ts` and create corresponding API route
+3. **New Dashboard Section**: Create page in `app/` directory with TypeScript
+4. **New API Endpoint**: Add to `app/api/` with proper rate limiting and caching
+
+### Local Development
+
+1. **Prerequisites**: Ensure AWS CLI is configured with appropriate profile
+2. **Environment Setup**: Copy `.env.example` to `.env.local` and configure
+3. **Database Connection**: Set up SSH tunnel or direct connection to Aurora
+4. **SageMaker Access**: Ensure your AWS profile has SageMaker invoke permissions
+
+```bash
+# Start development server
+npm run dev
+
+# Run with different environment
+NODE_ENV=development npm run dev
+
+# Check TypeScript
+npm run type-check
+
+# Run linting
+npm run lint
+```
 
 ## Troubleshooting
 
 ### Common Issues
 
-1. **AWS Credentials**: Ensure proper IAM permissions and credentials
-2. **RDS Connection**: Verify security groups and network access
-3. **Slow Queries**: Enable slow query logging in Aurora parameters
-4. **Performance Insights**: Enable PI and configure retention period
+1. **SageMaker Endpoint Issues**:
+   - Verify endpoint name in environment variables
+   - Check AWS credentials and SageMaker invoke permissions
+   - Ensure endpoint is deployed and running
+
+2. **AI Response Problems**:
+   - Check AI service health: `GET /api/ai/sagemaker-optimization`
+   - Verify model configuration and token limits
+   - Review application logs for parsing errors
+
+3. **Database Connection Issues**:
+   - Verify DATABASE_URL format and credentials
+   - Check security groups and network access
+   - Ensure SSL/TLS configuration if required
+
+4. **AWS Permissions**:
+   - Verify IAM role/user has required permissions
+   - Check AWS CLI profile configuration
+   - Ensure SageMaker endpoint access
+
+5. **Auth0 Integration**:
+   - Verify Auth0 configuration variables
+   - Check callback URLs and domain settings
+   - Review Auth0 application settings
 
 ### Health Checks
 
-Monitor application health:
+Monitor application and AI service health:
 ```bash
+# Application health
 curl http://localhost:3000/api/health
+
+# AI service health
+curl http://localhost:3000/api/ai/sagemaker-optimization
+
+# System health
+curl http://localhost:3000/api/system/health
 ```
 
 ### Logs
@@ -228,24 +415,51 @@ Check application logs for debugging:
 # Development
 npm run dev
 
+# Production (PM2)
+pm2 logs mysql-monitoring-dashboard
+
 # Production (Docker)
 docker logs mysql-monitoring-dashboard
+
+# Check specific service logs
+tail -f logs/ai-optimization.log
+tail -f logs/database-connections.log
 ```
+
+### Performance Optimization
+
+1. **AI Response Times**: Monitor SageMaker endpoint performance
+2. **Database Queries**: Use connection pooling and query optimization
+3. **Caching Strategy**: Implement appropriate TTL for different data types
+4. **Memory Usage**: Monitor for memory leaks in long-running processes
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make changes with tests
-4. Submit a pull request
+We welcome contributions! Please follow these guidelines:
 
-## License
+1. **Fork the repository** and create a feature branch
+2. **Follow TypeScript best practices** and maintain type safety
+3. **Add tests** for new features, especially AI integration components
+4. **Update documentation** including API endpoints and configuration
+5. **Test AI functionality** with various query types and edge cases
+6. **Submit a pull request** with detailed description of changes
 
-MIT License - see LICENSE file for details.
+### Development Guidelines
+
+- Use TypeScript strict mode
+- Follow existing code patterns and naming conventions
+- Add JSDoc comments for complex functions
+- Test AI integration thoroughly with various query patterns
+- Ensure proper error handling and fallback mechanisms
 
 ## Support
 
-For support and questions:
-- Create an issue in the repository
-- Check the troubleshooting section
-- Review AWS CloudWatch and RDS documentation
+### Technical Support Resources
+- **AWS SageMaker**: [Documentation](https://docs.aws.amazon.com/sagemaker/)
+- **Next.js**: [Documentation](https://nextjs.org/docs)
+- **Auth0**: [Documentation](https://auth0.com/docs)
+- **MySQL Aurora**: [Documentation](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/)
+
+---
+
+*Built with ❤️ using Next.js, TypeScript, AWS SageMaker, and Qwen2.5-Coder for intelligent database optimization.*
