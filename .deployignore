@@ -1,0 +1,20 @@
+# Deployment files for production
+dist/
+*.tar.gz
+*.zip
+
+# Development environment (keep .env.local for local dev)
+# .env.local
+
+# Logs
+*.log
+logs/
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Production environment file will be created during deployment
+.env.production.local
