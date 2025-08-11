@@ -61,14 +61,15 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
    # AWS Configuration (using AWS CLI profile - no hardcoded credentials)
    AWS_REGION=us-east-2
    AWS_PROFILE=default
+   RDS_INSTANCE_IDENTIFIER=your-rds-cluster-identifier
    
    # MySQL/Aurora Database Configuration
    DATABASE_URL=mysql://username:password@host:port/database
-   DB_HOST=your-database-host
-   DB_PORT=3306
+   DB_HOST=localhost  # Use localhost when connecting through SSM tunnel
+   DB_PORT=9499       # Local port for SSM tunnel (or 3306 for direct connection)
    DB_USER=your-username
    DB_PASSWORD=your-password
-   DB_NAME=your-database
+   DB_NAME=your-database-name
    
    # AWS SageMaker AI Configuration
    SAGEMAKER_ENDPOINT_NAME=jumpstart-dft-hf-llm-qwen2-5-coder-*
@@ -78,12 +79,14 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
    AI_TEMPERATURE=0.7
    ENABLE_AI_RECOMMENDATIONS=true
    
-   # Auth0 Configuration (Optional)
-   AUTH0_SECRET=your-auth0-secret
-   AUTH0_DOMAIN=https://sso.test.authrock.com
+   # Auth0 Configuration (Optional) - Use exact variable names for SDK v4.9.0
+   AUTH0_SECRET=use-openssl-rand-hex-32-to-generate
+   APP_BASE_URL=http://localhost:3000
+   AUTH0_DOMAIN=https://your-auth0-domain.com
    AUTH0_CLIENT_ID=your-client-id
    AUTH0_CLIENT_SECRET=your-client-secret
    AUTH0_AUDIENCE=your-audience
+   AUTH0_SCOPE=openid profile email read:shows
    
    # S3 Configuration
    S3_BUCKET_NAME=your-s3-bucket-name
@@ -250,23 +253,32 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 
 ### Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `AWS_REGION` | AWS region for services | Yes |
-| `AWS_PROFILE` | AWS CLI profile for authentication | Yes |
-| `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint for AI model | Yes |
-| `DATABASE_URL` | MySQL connection string | Yes |
-| `DB_HOST` | Database hostname | Yes |
-| `DB_USER` | Database username | Yes |
-| `DB_PASSWORD` | Database password | Yes |
-| `DB_NAME` | Database name | Yes |
-| `AUTH0_SECRET` | Auth0 application secret | No |
-| `AUTH0_DOMAIN` | Auth0 domain | No |
-| `AUTH0_CLIENT_ID` | Auth0 client ID | No |
-| `AUTH0_CLIENT_SECRET` | Auth0 client secret | No |
-| `S3_BUCKET_NAME` | S3 bucket for exports | No |
-| `AI_MAX_TOKENS` | Max tokens for AI responses | No |
-| `AI_TEMPERATURE` | AI model temperature | No |
+| Variable | Description | Required | Notes |
+|----------|-------------|----------|-------|
+| `AWS_REGION` | AWS region for services | Yes | e.g., us-east-2 |
+| `AWS_PROFILE` | AWS CLI profile for authentication | Yes | e.g., default |
+| `RDS_INSTANCE_IDENTIFIER` | RDS cluster identifier for CloudWatch metrics | Yes | Required for CloudWatch metrics |
+| `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint for AI model | Yes | For AI query optimization |
+| `DATABASE_URL` | MySQL connection string | Yes | Full connection URL |
+| `DB_HOST` | Database hostname | Yes | Use localhost for SSM tunnel |
+| `DB_PORT` | Database port | Yes | 9499 for SSM tunnel, 3306 for direct |
+| `DB_USER` | Database username | Yes | Database user credentials |
+| `DB_PASSWORD` | Database password | Yes | Database password |
+| `DB_NAME` | Database name | Yes | Target database for analysis |
+| `AUTH0_SECRET` | Auth0 application secret (32-byte hex) | No | Use openssl rand -hex 32 |
+| `APP_BASE_URL` | Application base URL | No | Required for Auth0 SDK v4+ |
+| `AUTH0_DOMAIN` | Auth0 domain | No | Required for Auth0 SDK v4+ |
+| `AUTH0_CLIENT_ID` | Auth0 client ID | No | Auth0 application client ID |
+| `AUTH0_CLIENT_SECRET` | Auth0 client secret | No | Auth0 application secret |
+| `AUTH0_AUDIENCE` | Auth0 API audience | No | API identifier |
+| `AUTH0_SCOPE` | Auth0 scopes | No | Space-separated scopes |
+| `S3_BUCKET_NAME` | S3 bucket for exports | No | For data export functionality |
+| `S3_REGION` | S3 region | No | Should match AWS_REGION |
+| `AI_PROVIDER` | AI service provider | No | Set to 'sagemaker' |
+| `AI_MODEL_NAME` | AI model identifier | No | Model name for logging |
+| `AI_MAX_TOKENS` | Max tokens for AI responses | No | Default: 4096 |
+| `AI_TEMPERATURE` | AI model temperature | No | Default: 0.7 |
+| `ENABLE_AI_RECOMMENDATIONS` | Enable AI features | No | true/false |
 
 ### AI Model Configuration
 
@@ -389,10 +401,47 @@ npm run lint
    - Check AWS CLI profile configuration
    - Ensure SageMaker endpoint access
 
-5. **Auth0 Integration**:
-   - Verify Auth0 configuration variables
-   - Check callback URLs and domain settings
-   - Review Auth0 application settings
+5. **Auth0 Integration Issues (JWEDecryptionFailed)**:
+   - Use exact variable names: `APP_BASE_URL` and `AUTH0_DOMAIN` (not AUTH0_BASE_URL or AUTH0_ISSUER_BASE_URL)
+   - Generate proper 32-byte hex secret: `openssl rand -hex 32`
+   - Clear browser cookies for localhost:3000 after changing AUTH0_SECRET
+   - Verify Auth0 SDK v4.9.0 compatibility
+
+6. **CloudWatch Metrics Not Showing**:
+   - Add missing `RDS_INSTANCE_IDENTIFIER` environment variable
+   - Verify RDS cluster identifier matches your Aurora cluster
+   - Check AWS credentials have CloudWatch read permissions
+
+7. **Index Analysis Connection Errors**:
+   - Ensure `DB_NAME` matches your actual database name
+   - Verify database exists and user has access permissions
+   - Check if using SSM tunnel: use `DB_HOST=localhost` and correct `DB_PORT`
+
+8. **SSM Tunnel Connection**:
+   - For SSM tunnel: `DB_HOST=localhost`, `DB_PORT=9499` (or your tunnel port)
+   - For direct connection: `DB_HOST=your-rds-endpoint`, `DB_PORT=3306`
+   - Ensure SSM tunnel is active when using localhost connection
+
+### Environment Variable Checklist
+
+If experiencing issues, verify these critical variables:
+
+**For CloudWatch Metrics:**
+- ✅ `AWS_REGION`
+- ✅ `AWS_PROFILE` 
+- ✅ `RDS_INSTANCE_IDENTIFIER` (must match RDS cluster ID)
+
+**For Database Connection:**
+- ✅ `DB_HOST` (localhost for SSM, endpoint for direct)
+- ✅ `DB_PORT` (9499 for SSM, 3306 for direct)
+- ✅ `DB_NAME` (actual database name, not cluster name)
+- ✅ `DB_USER` and `DB_PASSWORD`
+
+**For Auth0 (SDK v4.9.0):**
+- ✅ `AUTH0_SECRET` (32-byte hex from `openssl rand -hex 32`)
+- ✅ `APP_BASE_URL` (not AUTH0_BASE_URL)
+- ✅ `AUTH0_DOMAIN` (not AUTH0_ISSUER_BASE_URL)
+- ✅ `AUTH0_CLIENT_ID` and `AUTH0_CLIENT_SECRET`
 
 ### Health Checks
 

@@ -34,10 +34,10 @@ function DashboardPage() {
         <div className="rounded-3xl bg-gradient-to-br from-gray-50 to-gray-100 p-8 md:p-12 flex flex-col lg:flex-row gap-8 items-center shadow-lg border border-gray-200">
           <div className="flex-1 flex flex-col gap-6">
             <span className="inline-block text-sm font-semibold text-red-600 bg-red-50 rounded-full px-4 py-2 w-fit">
-              MySQL Aurora Monitoring
+              MySQlytix
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-              Monitor your MySQL Aurora databases
+              MySQlytix
             </h1>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
               <Link href="/aurora-metrics" className="rounded-2xl border border-gray-200 bg-white p-6 text-left hover:shadow-md transition-shadow cursor-pointer group">

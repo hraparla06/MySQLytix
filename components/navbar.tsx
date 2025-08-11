@@ -8,6 +8,7 @@ export default function Navbar() {
       <div className="flex items-center">
         <Link href="/" className="flex items-center gap-3">
           <img src="/rocket-logo.svg" alt="Rocket Logo" className="h-14 w-auto" />
+          <span className="text-2xl font-bold text-gray-800">MySQlytix</span>
         </Link>
       </div>
 
@@ -42,11 +43,6 @@ export default function Navbar() {
 
       {/* Right - System Status & User Actions */}
       <div className="flex items-center gap-4">
-        {/* Project Identifier */}
-        <span className="text-sm text-gray-500 hidden lg:inline border-r pr-4 mr-2">
-          MySQL Aurora Monitor
-        </span>
-        
         {/* User Authentication - All the way to the right */}
         <AuthNav />
       </div>
