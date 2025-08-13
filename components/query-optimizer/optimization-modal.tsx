@@ -352,13 +352,13 @@ export function OptimizationModal({ isOpen, onClose, query }: OptimizationModalP
                         <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
                           <div>
                             <div className="text-sm font-medium text-gray-900">AI Performance Assessment</div>
-                            <div className="text-sm text-gray-600">{aiOptimization.data.summary}</div>
+                            <div className="text-sm text-gray-600">Claude Sonnet 4 analysis completed</div>
                           </div>
                           <div className="text-right">
                             <div className="text-2xl font-bold text-purple-600">
                               {aiOptimization.data.performanceScore}/100
                             </div>
-                            <div className="text-xs text-gray-500">AI Score</div>
+                            <div className="text-xs text-gray-500">Performance Score</div>
                           </div>
                         </div>
 
@@ -419,9 +419,6 @@ export function OptimizationModal({ isOpen, onClose, query }: OptimizationModalP
                             {rec.severity === 'medium' && <Clock className="h-5 w-5 text-yellow-600" />}
                             {rec.severity === 'low' && <CheckCircle className="h-5 w-5 text-blue-600" />}
                             {rec.title}
-                            <Badge variant="outline" className="text-purple-600 border-purple-300">
-                              AI {rec.confidence}%
-                            </Badge>
                           </CardTitle>
                           <div className="flex items-center gap-2">
                             <Badge className={getSeverityColor(rec.severity)}>
@@ -429,6 +426,9 @@ export function OptimizationModal({ isOpen, onClose, query }: OptimizationModalP
                             </Badge>
                             <Badge variant="outline" className="text-purple-600">
                               {rec.type.toUpperCase()}
+                            </Badge>
+                            <Badge variant="outline" className="text-purple-600 border-purple-300">
+                              Confidence: {rec.confidence}%
                             </Badge>
                           </div>
                         </div>

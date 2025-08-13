@@ -1,10 +1,10 @@
 # MySQL Aurora Monitoring Dashboard with AI-Powered Query Optimization
 
-A comprehensive Next.js web application that provides real-time monitoring and AI-powered optimization for MySQL/Aurora databases in AWS environments. Features cutting-edge AI integration using AWS SageMaker and Qwen2.5-Coder for intelligent query optimization.
+A comprehensive Next.js web application that provides real-time monitoring and AI-powered optimization for MySQL/Aurora databases in AWS environments. Features cutting-edge AI integration with support for both AWS Bedrock (Claude Sonnet 4) and AWS SageMaker (Qwen2.5-Coder) for intelligent query optimization.
 
 ## 🚀 Key Features
 
-- 🤖 **AI-Powered Query Optimization** - Advanced query analysis using AWS SageMaker with Qwen2.5-Coder-7B-Instruct model
+- 🤖 **AI-Powered Query Optimization** - Advanced query analysis using AWS Bedrock with Claude Sonnet 4 (recommended) or AWS SageMaker with Qwen2.5-Coder
 - 🎯 **Performance Scoring** - AI-generated performance scores (0-100) with detailed reasoning
 - 🔍 **Real-time CloudWatch Metrics** - Monitor CPU, memory, connections, and I/O across Aurora instances
 - 🐌 **Intelligent Slow Query Analysis** - AI-enhanced query analysis with optimization recommendations
@@ -15,11 +15,23 @@ A comprehensive Next.js web application that provides real-time monitoring and A
 
 ## 🤖 AI Query Optimization
 
-### Powered by AWS SageMaker & Qwen2.5-Coder
+### Dual AI Provider Support
 
-The flagship feature of this dashboard is its AI-powered query optimization system that provides:
+This dashboard supports two AI providers for query optimization, with flexible switching via environment configuration:
 
-- **Intelligent Analysis**: Uses Qwen2.5-Coder-7B-Instruct model for advanced SQL analysis
+#### **🌟 AWS Bedrock + Claude Sonnet 4 (Recommended)**
+- **Superior Analysis Quality**: Claude Sonnet 4 provides more detailed and accurate query optimization recommendations
+- **Managed Infrastructure**: No endpoint deployment required - uses global managed inference endpoints
+- **Cross-Region Reliability**: Automatic failover across us-east-1, us-east-2, and us-west-2
+- **Cost Efficiency**: Pay-per-use model without endpoint maintenance costs
+- **Advanced Reasoning**: Superior business impact analysis and implementation prioritization
+
+#### **AWS SageMaker + Qwen2.5-Coder**
+- **Custom Deployment**: Full control over model deployment and scaling
+- **Proven Reliability**: Established SageMaker infrastructure
+- **Custom Tuning**: Ability to fine-tune models for specific use cases
+
+### AI Capabilities (Both Providers)
 - **Performance Scoring**: 0-100 performance scores with detailed reasoning
 - **Optimization Recommendations**: Specific SQL commands and index suggestions
 - **Risk Assessment**: Implementation effort and risk level analysis
@@ -28,7 +40,7 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 ### How It Works
 
 1. **Query Input**: Submit any MySQL query for analysis
-2. **AI Processing**: SageMaker endpoint processes query with execution context
+2. **AI Processing**: Provider processes query with execution context
 3. **Smart Analysis**: AI examines EXPLAIN plans, schema, and usage patterns
 4. **Actionable Recommendations**: Receive specific optimization suggestions with confidence scores
 
@@ -37,9 +49,10 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 ### Prerequisites
 
 - Node.js 18+ and npm/pnpm/yarn
-- AWS account with SageMaker, CloudWatch, and RDS access
+- AWS account with CloudWatch and RDS access
 - MySQL/Aurora database instance
-- AWS SageMaker endpoint with Qwen2.5-Coder model deployed
+- **For Bedrock (Recommended)**: AWS Bedrock access to Claude Sonnet 4 model
+- **For SageMaker**: AWS SageMaker endpoint with Qwen2.5-Coder model deployed
 - (Optional) Auth0 account for enterprise authentication
 
 ### Installation
@@ -57,6 +70,8 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
    ```
    
    Edit `.env.local` with your configuration:
+   
+   **Option 1: AWS Bedrock + Claude Sonnet 4 (Recommended)**
    ```env
    # AWS Configuration (using AWS CLI profile - no hardcoded credentials)
    AWS_REGION=us-east-2
@@ -71,15 +86,51 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
    DB_PASSWORD=your-password
    DB_NAME=your-database-name
    
+   # AWS Bedrock AI Configuration (Recommended)
+   AI_PROVIDER=bedrock
+   BEDROCK_MODEL_ID=us.anthropic.claude-sonnet-4-20250514-v1:0
+   AI_MAX_TOKENS=2000
+   AI_TEMPERATURE=0.7
+   ENABLE_AI_RECOMMENDATIONS=true
+   
+   # Auth0 Configuration (Optional)
+   AUTH0_SECRET=use-openssl-rand-hex-32-to-generate
+   APP_BASE_URL=http://localhost:3000
+   AUTH0_DOMAIN=https://your-auth0-domain.com
+   AUTH0_CLIENT_ID=your-client-id
+   AUTH0_CLIENT_SECRET=your-client-secret
+   AUTH0_AUDIENCE=your-audience
+   AUTH0_SCOPE=openid profile email read:shows
+   
+   # S3 Configuration
+   S3_BUCKET_NAME=your-s3-bucket-name
+   S3_REGION=us-east-2
+   ```
+
+   **Option 2: AWS SageMaker + Qwen2.5-Coder**
+   ```env
+   # AWS Configuration (using AWS CLI profile - no hardcoded credentials)
+   AWS_REGION=us-east-2
+   AWS_PROFILE=default
+   RDS_INSTANCE_IDENTIFIER=your-rds-cluster-identifier
+   
+   # MySQL/Aurora Database Configuration
+   DATABASE_URL=mysql://username:password@host:port/database
+   DB_HOST=localhost
+   DB_PORT=9499
+   DB_USER=your-username
+   DB_PASSWORD=your-password
+   DB_NAME=your-database-name
+   
    # AWS SageMaker AI Configuration
-   SAGEMAKER_ENDPOINT_NAME=jumpstart-dft-hf-llm-qwen2-5-coder-*
    AI_PROVIDER=sagemaker
+   SAGEMAKER_ENDPOINT_NAME=jumpstart-dft-hf-llm-qwen2-5-coder-*
    AI_MODEL_NAME=qwen2.5-coder-7b-instruct
    AI_MAX_TOKENS=4096
    AI_TEMPERATURE=0.7
    ENABLE_AI_RECOMMENDATIONS=true
    
-   # Auth0 Configuration (Optional) - Use exact variable names for SDK v4.9.0
+   # Auth0 Configuration (Optional)
    AUTH0_SECRET=use-openssl-rand-hex-32-to-generate
    APP_BASE_URL=http://localhost:3000
    AUTH0_DOMAIN=https://your-auth0-domain.com
@@ -105,13 +156,27 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 
 ### AWS Prerequisites
 
+#### Option 1: Bedrock Setup (Recommended)
+
+1. **Bedrock Model Access** - Enable Claude Sonnet 4 access:
+   ```bash
+   # In AWS Bedrock console:
+   # 1. Go to Model access
+   # 2. Request access to Claude Sonnet 4
+   # 3. Use inference profile: us.anthropic.claude-sonnet-4-20250514-v1:0
+   ```
+
+#### Option 2: SageMaker Setup
+
 1. **SageMaker Endpoint** - Deploy Qwen2.5-Coder model:
    ```bash
    # Use AWS SageMaker JumpStart to deploy Qwen2.5-Coder-7B-Instruct
    # Note the endpoint name for configuration
    ```
 
-2. **IAM Permissions** - Ensure your AWS credentials/role have the following permissions:
+#### IAM Permissions (Both Options)
+
+Ensure your AWS credentials/role have the following permissions:
    ```json
    {
      "Version": "2012-10-17",
@@ -119,6 +184,7 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
        {
          "Effect": "Allow",
          "Action": [
+           "bedrock:InvokeModel",
            "sagemaker:InvokeEndpoint",
            "cloudwatch:GetMetricStatistics",
            "cloudwatch:ListMetrics",
@@ -201,7 +267,8 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 ### Production Features
 
 #### AI Integration
-- **SageMaker Endpoint**: Qwen2.5-Coder-7B-Instruct model for query optimization
+- **Dual Provider Support**: AWS Bedrock (Claude Sonnet 4) and AWS SageMaker (Qwen2.5-Coder)
+- **Provider Abstraction**: Easy switching via environment configuration
 - **Intelligent Parsing**: Advanced response processing and recommendation extraction
 - **Fallback Handling**: Graceful degradation when AI service is unavailable
 - **Performance Monitoring**: AI response time tracking and optimization
@@ -228,8 +295,10 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 ## API Endpoints
 
 ### AI Optimization
-- `POST /api/ai/sagemaker-optimization` - AI-powered query optimization analysis
-- `GET /api/ai/sagemaker-optimization` - AI service health check
+- `POST /api/ai/optimization` - AI-powered query optimization analysis (unified endpoint supporting both providers)
+- `GET /api/ai/optimization` - AI service health check
+- `POST /api/ai/sagemaker-optimization` - SageMaker-specific endpoint
+- `GET /api/ai/sagemaker-optimization` - SageMaker service health check
 
 ### Monitoring & Metrics
 - `GET /api/metrics/cloudwatch` - CloudWatch metrics for Aurora instances
@@ -258,7 +327,9 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 | `AWS_REGION` | AWS region for services | Yes | e.g., us-east-2 |
 | `AWS_PROFILE` | AWS CLI profile for authentication | Yes | e.g., default |
 | `RDS_INSTANCE_IDENTIFIER` | RDS cluster identifier for CloudWatch metrics | Yes | Required for CloudWatch metrics |
-| `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint for AI model | Yes | For AI query optimization |
+| `AI_PROVIDER` | AI service provider | Yes | Set to 'bedrock' (recommended) or 'sagemaker' |
+| `BEDROCK_MODEL_ID` | Bedrock model inference profile ID | For Bedrock | us.anthropic.claude-sonnet-4-20250514-v1:0 |
+| `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint for AI model | For SageMaker | For AI query optimization |
 | `DATABASE_URL` | MySQL connection string | Yes | Full connection URL |
 | `DB_HOST` | Database hostname | Yes | Use localhost for SSM tunnel |
 | `DB_PORT` | Database port | Yes | 9499 for SSM tunnel, 3306 for direct |
@@ -274,22 +345,42 @@ The flagship feature of this dashboard is its AI-powered query optimization syst
 | `AUTH0_SCOPE` | Auth0 scopes | No | Space-separated scopes |
 | `S3_BUCKET_NAME` | S3 bucket for exports | No | For data export functionality |
 | `S3_REGION` | S3 region | No | Should match AWS_REGION |
-| `AI_PROVIDER` | AI service provider | No | Set to 'sagemaker' |
 | `AI_MODEL_NAME` | AI model identifier | No | Model name for logging |
-| `AI_MAX_TOKENS` | Max tokens for AI responses | No | Default: 4096 |
+| `AI_MAX_TOKENS` | Max tokens for AI responses | No | 2000 for Bedrock, 4096 for SageMaker |
 | `AI_TEMPERATURE` | AI model temperature | No | Default: 0.7 |
 | `ENABLE_AI_RECOMMENDATIONS` | Enable AI features | No | true/false |
 
 ### AI Model Configuration
 
-Configure AI behavior in your environment:
+#### Option 1: Bedrock Configuration (Recommended)
+```env
+AI_PROVIDER=bedrock
+BEDROCK_MODEL_ID=us.anthropic.claude-sonnet-4-20250514-v1:0
+AI_MAX_TOKENS=2000
+AI_TEMPERATURE=0.7
+ENABLE_AI_RECOMMENDATIONS=true
+```
+
+**Bedrock Setup Requirements:**
+1. **Model Access**: Request access to Claude Sonnet 4 in AWS Bedrock console
+2. **Inference Profile**: Use the cross-region inference profile ID: `us.anthropic.claude-sonnet-4-20250514-v1:0`
+3. **IAM Permissions**: Ensure `bedrock:InvokeModel` permission for your AWS profile/role
+4. **Region Support**: Works in us-east-1, us-east-2, and us-west-2
+
+#### Option 2: SageMaker Configuration
 ```env
 AI_PROVIDER=sagemaker
+SAGEMAKER_ENDPOINT_NAME=jumpstart-dft-hf-llm-qwen2-5-coder-*
 AI_MODEL_NAME=qwen2.5-coder-7b-instruct
 AI_MAX_TOKENS=4096
 AI_TEMPERATURE=0.7
 ENABLE_AI_RECOMMENDATIONS=true
 ```
+
+**SageMaker Setup Requirements:**
+1. **Endpoint Deployment**: Deploy Qwen2.5-Coder model via SageMaker JumpStart
+2. **IAM Permissions**: Ensure `sagemaker:InvokeEndpoint` permission
+3. **Endpoint Management**: Monitor and maintain endpoint scaling
 
 ### Rate Limiting
 
@@ -312,10 +403,10 @@ Cache TTL configuration in `lib/cache.ts`:
 - **Frontend**: Next.js 14 with App Router, TypeScript, Tailwind CSS
 - **UI Components**: shadcn/ui component library
 - **Backend**: Next.js API routes with Node.js
-- **AI Integration**: AWS SageMaker with Qwen2.5-Coder-7B-Instruct
+- **AI Integration**: AWS Bedrock (Claude Sonnet 4) + AWS SageMaker (Qwen2.5-Coder) with provider abstraction
 - **Database**: MySQL/Aurora with connection pooling
 - **Authentication**: Auth0 with enterprise SSO
-- **Cloud Services**: AWS (CloudWatch, S3, RDS, SageMaker)
+- **Cloud Services**: AWS (Bedrock, SageMaker, CloudWatch, S3, RDS)
 - **Deployment**: Vercel, EC2, or Docker
 
 ### Project Structure
@@ -340,7 +431,10 @@ Cache TTL configuration in `lib/cache.ts`:
 │   └── use-exports.ts    # Export management hooks
 ├── lib/                   # Core utilities and services
 │   ├── ai/               # AI integration services
-│   │   └── sagemaker-optimizer.ts # SageMaker service
+│   │   ├── types.ts      # Shared AI types and interfaces
+│   │   ├── bedrock-optimizer.ts # Bedrock Claude service
+│   │   ├── sagemaker-optimizer.ts # Legacy SageMaker service
+│   │   └── provider.ts   # AI provider factory
 │   ├── cache.ts          # Caching layer
 │   ├── rate-limit.ts     # Rate limiting
 │   ├── mysql-connection.ts # Database connection
@@ -450,7 +544,10 @@ Monitor application and AI service health:
 # Application health
 curl http://localhost:3000/api/health
 
-# AI service health
+# AI service health (unified endpoint)
+curl http://localhost:3000/api/ai/optimization
+
+# SageMaker service health
 curl http://localhost:3000/api/ai/sagemaker-optimization
 
 # System health
@@ -477,10 +574,47 @@ tail -f logs/database-connections.log
 
 ### Performance Optimization
 
-1. **AI Response Times**: Monitor SageMaker endpoint performance
+1. **AI Response Times**: Monitor AI provider performance (Bedrock or SageMaker)
 2. **Database Queries**: Use connection pooling and query optimization
 3. **Caching Strategy**: Implement appropriate TTL for different data types
 4. **Memory Usage**: Monitor for memory leaks in long-running processes
+
+## 🔄 AI Provider Comparison
+
+### AWS Bedrock + Claude Sonnet 4 (Recommended)
+
+**Advantages:**
+- **Superior Analysis Quality**: More detailed and accurate recommendations
+- **Managed Infrastructure**: No endpoint deployment or maintenance required
+- **Cross-Region Reliability**: Automatic failover across multiple regions
+- **Cost Efficiency**: Pay-per-use model without idle endpoint costs
+- **Advanced Reasoning**: Better business impact analysis and prioritization
+
+**Best For:** Production environments requiring high-quality analysis with minimal infrastructure management
+
+### AWS SageMaker + Qwen2.5-Coder
+
+**Advantages:**
+- **Custom Control**: Full deployment and scaling control
+- **Model Customization**: Ability to fine-tune for specific use cases
+- **Proven Reliability**: Established SageMaker ecosystem
+- **Custom Inference**: More control over inference parameters
+
+**Best For:** Organizations needing custom model deployment or specific compliance requirements
+
+### Switching Between Providers
+
+You can easily switch between AI providers by changing the `AI_PROVIDER` environment variable:
+
+```env
+# Use Bedrock (recommended)
+AI_PROVIDER=bedrock
+
+# Use SageMaker
+AI_PROVIDER=sagemaker
+```
+
+No code changes required - the provider abstraction handles the differences automatically.
 
 ## Contributing
 

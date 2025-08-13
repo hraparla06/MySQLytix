@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { type AIOptimizationResponse } from '@/lib/ai/sagemaker-optimizer'
+import { useState } from 'react'
+import { type AIOptimizationResponse } from '@/lib/ai/types'
 
 interface AIOptimizationRequest {
   query: string
@@ -25,7 +26,7 @@ interface AIHealthStatus {
 export function useAIOptimization() {
   return useMutation({
     mutationFn: async (request: AIOptimizationRequest): Promise<AIOptimizationResponse> => {
-      const response = await fetch('/api/ai/sagemaker-optimization', {
+      const response = await fetch('/api/ai/optimization', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -56,7 +57,7 @@ export function useAIStatus() {
   return useQuery({
     queryKey: ['ai-status'],
     queryFn: async (): Promise<AIHealthStatus> => {
-      const response = await fetch('/api/ai/sagemaker-optimization', {
+      const response = await fetch('/api/ai/optimization', {
         method: 'GET',
       })
 
