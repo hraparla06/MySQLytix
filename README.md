@@ -116,8 +116,8 @@ This dashboard supports two AI providers for query optimization, with flexible s
    
    # MySQL/Aurora Database Configuration
    DATABASE_URL=mysql://username:password@host:port/database
-   DB_HOST=localhost
-   DB_PORT=9499
+   DB_HOST=your-database-host
+   DB_PORT=3306
    DB_USER=your-username
    DB_PASSWORD=your-password
    DB_NAME=your-database-name
@@ -131,9 +131,8 @@ This dashboard supports two AI providers for query optimization, with flexible s
    ENABLE_AI_RECOMMENDATIONS=true
    
    # Auth0 Configuration (Optional)
-   AUTH0_SECRET=use-openssl-rand-hex-32-to-generate
-   APP_BASE_URL=http://localhost:3000
-   AUTH0_DOMAIN=https://your-auth0-domain.com
+   AUTH0_SECRET=your-auth0-secret
+   AUTH0_DOMAIN=https://sso.test.authrock.com
    AUTH0_CLIENT_ID=your-client-id
    AUTH0_CLIENT_SECRET=your-client-secret
    AUTH0_AUDIENCE=your-audience
@@ -322,33 +321,23 @@ Ensure your AWS credentials/role have the following permissions:
 
 ### Environment Variables
 
-| Variable | Description | Required | Notes |
-|----------|-------------|----------|-------|
-| `AWS_REGION` | AWS region for services | Yes | e.g., us-east-2 |
-| `AWS_PROFILE` | AWS CLI profile for authentication | Yes | e.g., default |
-| `RDS_INSTANCE_IDENTIFIER` | RDS cluster identifier for CloudWatch metrics | Yes | Required for CloudWatch metrics |
-| `AI_PROVIDER` | AI service provider | Yes | Set to 'bedrock' (recommended) or 'sagemaker' |
-| `BEDROCK_MODEL_ID` | Bedrock model inference profile ID | For Bedrock | us.anthropic.claude-sonnet-4-20250514-v1:0 |
-| `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint for AI model | For SageMaker | For AI query optimization |
-| `DATABASE_URL` | MySQL connection string | Yes | Full connection URL |
-| `DB_HOST` | Database hostname | Yes | Use localhost for SSM tunnel |
-| `DB_PORT` | Database port | Yes | 9499 for SSM tunnel, 3306 for direct |
-| `DB_USER` | Database username | Yes | Database user credentials |
-| `DB_PASSWORD` | Database password | Yes | Database password |
-| `DB_NAME` | Database name | Yes | Target database for analysis |
-| `AUTH0_SECRET` | Auth0 application secret (32-byte hex) | No | Use openssl rand -hex 32 |
-| `APP_BASE_URL` | Application base URL | No | Required for Auth0 SDK v4+ |
-| `AUTH0_DOMAIN` | Auth0 domain | No | Required for Auth0 SDK v4+ |
-| `AUTH0_CLIENT_ID` | Auth0 client ID | No | Auth0 application client ID |
-| `AUTH0_CLIENT_SECRET` | Auth0 client secret | No | Auth0 application secret |
-| `AUTH0_AUDIENCE` | Auth0 API audience | No | API identifier |
-| `AUTH0_SCOPE` | Auth0 scopes | No | Space-separated scopes |
-| `S3_BUCKET_NAME` | S3 bucket for exports | No | For data export functionality |
-| `S3_REGION` | S3 region | No | Should match AWS_REGION |
-| `AI_MODEL_NAME` | AI model identifier | No | Model name for logging |
-| `AI_MAX_TOKENS` | Max tokens for AI responses | No | 2000 for Bedrock, 4096 for SageMaker |
-| `AI_TEMPERATURE` | AI model temperature | No | Default: 0.7 |
-| `ENABLE_AI_RECOMMENDATIONS` | Enable AI features | No | true/false |
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `AWS_REGION` | AWS region for services | Yes |
+| `AWS_PROFILE` | AWS CLI profile for authentication | Yes |
+| `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint for AI model | Yes |
+| `DATABASE_URL` | MySQL connection string | Yes |
+| `DB_HOST` | Database hostname | Yes |
+| `DB_USER` | Database username | Yes |
+| `DB_PASSWORD` | Database password | Yes |
+| `DB_NAME` | Database name | Yes |
+| `AUTH0_SECRET` | Auth0 application secret | No |
+| `AUTH0_DOMAIN` | Auth0 domain | No |
+| `AUTH0_CLIENT_ID` | Auth0 client ID | No |
+| `AUTH0_CLIENT_SECRET` | Auth0 client secret | No |
+| `S3_BUCKET_NAME` | S3 bucket for exports | No |
+| `AI_MAX_TOKENS` | Max tokens for AI responses | No |
+| `AI_TEMPERATURE` | AI model temperature | No |
 
 ### AI Model Configuration
 
