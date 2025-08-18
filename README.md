@@ -1,4 +1,4 @@
-# MySQL Aurora Monitoring Dashboard with AI-Powered Query Optimization
+# MySQLytix - AI-Powered MySQL Aurora Monitoring Dashboard
 
 A comprehensive Next.js web application that provides real-time monitoring and AI-powered optimization for MySQL/Aurora databases in AWS environments. Features cutting-edge AI integration with support for both AWS Bedrock (Claude Sonnet 4) and AWS SageMaker (Qwen2.5-Coder) for intelligent query optimization.
 
@@ -59,8 +59,8 @@ This dashboard supports two AI providers for query optimization, with flexible s
 
 1. **Clone and install dependencies**:
    ```bash
-   git clone https://github.com/HRaparla_rockfoc/mysql-monitoring-dashboard.git
-   cd mysql-monitoring-dashboard
+   git clone https://git.rockfin.com/DataOperation/MySQLytix-hraparla.git
+   cd MySQLytix-hraparla
    npm install
    ```
 
@@ -230,8 +230,8 @@ Ensure your AWS credentials/role have the following permissions:
 
 3. **Deploy application**:
    ```bash
-   git clone https://github.com/HRaparla_rockfoc/mysql-monitoring-dashboard.git
-   cd mysql-monitoring-dashboard
+   git clone https://git.rockfin.com/DataOperation/MySQLytix-hraparla.git
+   cd MySQLytix-hraparla
    npm install
    npm run build
    npm start
@@ -255,12 +255,12 @@ Ensure your AWS credentials/role have the following permissions:
 
 1. **Build Docker image**:
    ```bash
-   docker build -t mysql-monitoring-dashboard .
+   docker build -t mysqlyrix .
    ```
 
 2. **Run container**:
    ```bash
-   docker run -p 3000:3000 --env-file .env.local mysql-monitoring-dashboard
+   docker run -p 3000:3000 --env-file .env.local mysqlyrix
    ```
 
 ### Production Features
@@ -551,10 +551,10 @@ Check application logs for debugging:
 npm run dev
 
 # Production (PM2)
-pm2 logs mysql-monitoring-dashboard
+pm2 logs mysqlyrix
 
 # Production (Docker)
-docker logs mysql-monitoring-dashboard
+docker logs mysqlyrix
 
 # Check specific service logs
 tail -f logs/ai-optimization.log
@@ -634,4 +634,4 @@ We welcome contributions! Please follow these guidelines:
 
 ---
 
-*Built with ❤️ using Next.js, TypeScript, AWS SageMaker, and Qwen2.5-Coder for intelligent database optimization.*
+*Built with ❤️ using Next.js, TypeScript, AWS Bedrock (Claude Sonnet 4), and AWS SageMaker (Qwen2.5-Coder) for intelligent database optimization.*
