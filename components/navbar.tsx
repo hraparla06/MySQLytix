@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { AuthNav } from "./auth-nav";
+import { DatabaseSelector } from "./database/database-selector";
+import { DatabaseStatus } from "./database/database-status";
 
 export default function Navbar() {
   return (
@@ -41,8 +43,18 @@ export default function Navbar() {
         </Link>
       </div>
 
-      {/* Right - System Status & User Actions */}
+      {/* Right - Database Selector, System Status & User Actions */}
       <div className="flex items-center gap-4">
+        {/* Database Selector */}
+        <div className="hidden lg:flex items-center gap-3 px-4 py-2 border rounded-lg bg-gray-50">
+          <DatabaseSelector />
+        </div>
+        
+        {/* Database Status - Mobile responsive */}
+        <div className="hidden md:block">
+          <DatabaseStatus />
+        </div>
+        
         {/* User Authentication - All the way to the right */}
         <AuthNav />
       </div>

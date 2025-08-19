@@ -10,6 +10,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
 } from "@/components/ui/sidebar"
 import { Home, Database, BarChart2, Search, ListTree, Users, Settings, LogOut } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -24,6 +25,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "./ui/button"
+import { DatabaseSelector } from "./database/database-selector"
+import { DatabaseStatus } from "./database/database-status"
 
 const menuItems = [
   { href: "/", label: "Overview", icon: Home },
@@ -51,6 +54,13 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Database Connection</SidebarGroupLabel>
+          <SidebarGroupContent className="space-y-3">
+            <DatabaseSelector />
+            <DatabaseStatus className="px-2" />
+          </SidebarGroupContent>
+        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>

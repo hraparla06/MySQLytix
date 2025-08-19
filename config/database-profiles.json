@@ -1,0 +1,39 @@
+{
+  "profiles": [
+    {
+      "id": "sandbox",
+      "name": "sandbox",
+      "displayName": "Sandbox Environment",
+      "environment": "sandbox",
+      "connection": {
+        "host": "localhost",
+        "port": 9499,
+        "database": "dbraparla",
+        "user": "root",
+        "password": "XbFvojrg85cnZl4nSEAW"
+      },
+      "aws": {
+        "region": "us-east-2",
+        "profile": "dosandbox",
+        "rdsIdentifier": "rds-sandbox-000000-hariapp"
+      },
+      "ssmTunnel": {
+        "remoteHost": "rds-sandbox-000000-hariapp.cluster-chzicvln3lbc.us-east-2.rds.amazonaws.com",
+        "remotePort": 3306,
+        "localPort": 9499,
+        "awsProfile": "dosandbox",
+        "scriptPath": "./scripts/ssm-connect.ps1"
+      },
+      "metadata": {
+        "description": "Sandbox database for testing and development",
+        "isActive": true,
+        "connectionStatus": "unknown"
+      }
+    }
+  ],
+  "settings": {
+    "defaultProfile": "sandbox",
+    "sessionPersistence": true,
+    "connectionTimeout": 30000
+  }
+}
