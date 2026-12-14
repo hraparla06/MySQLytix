@@ -1,66 +1,66 @@
 # MySQLytix
 
-MySQLytix is a dashboard for monitoring MySQL and Amazon Aurora. It brings CloudWatch metrics, slow query digests, index analysis, and query optimization suggestions into one place.
+MySQLytix monitors MySQL and Amazon Aurora, groups related anomalies into incidents, and helps engineers investigate slowdowns. It links each incident to query and infrastructure evidence and measures candidate tuning changes on a disposable MySQL database.
 
-[Start the dashboard](#start-the-dashboard) · [Architecture](#architecture) · [Development](#development)
+[Run the demo](#run-the-demo) · [How it works](#how-it-works) · [Architecture](#architecture) · [Development](#development)
 
-## Start the dashboard
+## Run the demo
 
-You’ll need Node.js and npm. For database-backed views, configure access to a MySQL or Aurora instance and an Auth0 application.
+You’ll need Git and Docker with Compose v2.
 
 ```bash
 git clone https://github.com/hraparla06/MySQLytix.git
 cd MySQLytix
-npm ci
-npm run dev
+docker compose up --build
 ```
 
-Open [localhost:3000](http://localhost:3000). Create an untracked `.env.local` before starting the app and set the values for the views you want to use.
+Open [localhost:3000](http://localhost:3000). The local stack uses synthetic telemetry and a filesystem archive. Follow an incident from its metric timeline to the ranked hypotheses, then compare baseline and candidate query plans and latency on isolated MySQL. The local demo needs no AWS credentials.
 
-| Feature | Environment variables |
-| --- | --- |
-| Sign-in | `APP_BASE_URL=http://localhost:3000`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`. Use `http://localhost:3000/auth/callback` as the callback URL. |
-| MySQL and Aurora | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` |
-| CloudWatch | `AWS_REGION`, `AWS_PROFILE`, `RDS_INSTANCE_IDENTIFIER` |
-| Optional AWS features | Set `AI_PROVIDER` and the matching Bedrock or SageMaker settings for AI suggestions. Set `S3_BUCKET_NAME` for exports. |
+## How it works
 
-For existing provider and deployment settings, see the [configuration reference](https://github.com/hraparla06/MySQLytix/blob/8ed2a20/README.md#configuration).
+1. **Collect and process telemetry.** Read-only Python collectors publish validated samples to a Kafka-compatible broker. Consumers group samples by event time and record durable effects before committing offsets.
+2. **Investigate incidents.** Statistical and machine-learning detectors flag abnormal windows. The incident engine groups related signals and ranks possible causes with supporting evidence, counterevidence, and uncertainty.
+3. **Validate a tuning change.** A replay worker runs a sanitized workload with the same dataset and seed under baseline and candidate settings. It compares execution plans, result equivalence, and latency. Engineers review the evidence before applying any change to a monitored database.
 
 ## Architecture
 
-Today, the React dashboard polls Next.js routes. Those routes read MySQL and CloudWatch, call optional Bedrock or SageMaker optimizers, and manage S3 exports.
+### Collection and incident investigation
 
-### Target architecture
-
-The implementation roadmap adds a telemetry pipeline, incident investigation, and controlled workload replay behind the existing dashboard.
+Application MySQL stores feature windows, incidents, and job state. Raw telemetry is archived separately in S3 and queried through Athena. The Next.js API serves the React dashboard and scopes evidence to the authenticated tenant.
 
 ```mermaid
 flowchart TD
-    SRC["MySQL and Aurora"] -->|"Read-only samples"| COL["Python collectors"]
+    DB["MySQL and Aurora"] -->|"Read-only samples"| COL["Python collectors"]
     COL --> BROKER["Kafka-compatible broker"]
-    BROKER --> WIN["Event-time features and incident detection"]
-    BROKER --> ARC["S3 telemetry archive"]
-    WIN --> STATE["Application MySQL"]
-    ARC --> ATH["Athena historical queries"]
+    BROKER --> PROC["Event-time aggregation and incident detection"]
+    BROKER --> ARCH["Raw telemetry archive"]
+    PROC --> STATE["Application MySQL"]
+    ARCH --> S3["Amazon S3"]
+    S3 --> ATHENA["Amazon Athena"]
     STATE --> API["Next.js API"]
-    ATH --> API
+    ATHENA --> API
     API --> UI["React dashboard"]
-    API -->|"Authorized replay job"| WORK["Python replay worker"]
-    WORK -->|"Baseline and candidate runs"| TESTDB["Isolated MySQL"]
-    WORK -->|"Results and plan evidence"| STATE
 ```
 
-1. Collectors publish sanitized telemetry with stable event IDs. Consumers record durable effects before acknowledging progress.
-2. Processing groups signals into incidents with linked evidence. The dashboard shows the timeline and candidate causes.
-3. Replay workers compare baseline and candidate changes on isolated MySQL. They return measured results and query plans for review.
+### Isolated workload replay
+
+```mermaid
+flowchart TD
+    JOB["Authorized replay job"] --> WORKER["Python replay worker"]
+    WORKER -->|"Seeded baseline run"| BASE["Disposable MySQL baseline"]
+    WORKER -->|"Paired candidate run"| CAND["Disposable MySQL candidate"]
+    BASE --> COMPARE["Compare plans, results, and latency"]
+    CAND --> COMPARE
+    COMPARE --> REPORT["Evidence for engineer review"]
+```
 
 ## Development
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the dashboard in development mode |
-| `npm run build` | Build the Next.js application |
-| `node --test benchmarks/test/telemetry-fixture.test.mjs` | Verify the deterministic synthetic telemetry fixture |
-| `node benchmarks/telemetry-fixture.mjs 17` | Emit synthetic telemetry and separate incident labels as JSON |
+| `docker compose up --build` | Build and start the local stack |
+| `docker compose logs -f` | Follow service logs |
+| `docker compose down` | Stop the local stack |
+| `npm ci && npm run dev` | Start the dashboard in development mode |
 
-See the [database switcher design](docs/multi-database-switcher-mvp-plan.md) and [Stage 2 verification status](docs/stage-02-baseline.md).
+Docker packages the local services. Kubernetes on Amazon EKS runs the cloud deployment, with Terraform defining infrastructure and IAM access. The dashboard also supports CloudWatch monitoring and alarms, S3 report exports, and optional Bedrock or SageMaker query suggestions.
