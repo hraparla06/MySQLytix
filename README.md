@@ -1,20 +1,12 @@
 # MySQLytix
 
-MySQLytix monitors MySQL and Amazon Aurora, groups related anomalies into incidents, and helps engineers investigate slowdowns. It links each incident to query and infrastructure evidence and measures candidate tuning changes on a disposable MySQL database.
+MySQLytix helps engineers diagnose MySQL and Amazon Aurora slowdowns and test fixes before changing production. It links database and infrastructure telemetry into an incident timeline, ranks likely causes, and compares tuning changes on a disposable MySQL database.
 
-[Run the demo](#run-the-demo) · [How it works](#how-it-works) · [Architecture](#architecture) · [Development](#development)
+[Example investigation](#example-investigation) · [Architecture](#architecture) · [Start the dashboard](#start-the-dashboard)
 
-## Run the demo
+## Example investigation
 
-You’ll need Git and Docker with Compose v2.
-
-```bash
-git clone https://github.com/hraparla06/MySQLytix.git
-cd MySQLytix
-docker compose up --build
-```
-
-Open [localhost:3000](http://localhost:3000). The local stack uses synthetic telemetry and a filesystem archive. Follow an incident from its metric timeline to the ranked hypotheses, then compare baseline and candidate query plans and latency on isolated MySQL. The local demo needs no AWS credentials.
+Suppose query latency spikes after a workload change. An engineer opens the incident and compares query digests, lock waits, and resource metrics from the same time window. If the evidence points to an expensive scan, they replay the query with and without a candidate index on the same seeded dataset. The comparison shows whether the execution plan changed, the results matched, and latency improved.
 
 ## How it works
 
@@ -54,13 +46,23 @@ flowchart TD
     COMPARE --> REPORT["Evidence for engineer review"]
 ```
 
-## Development
+## Start the dashboard
 
-| Command | Purpose |
+You’ll need Node.js and npm. Configure MySQL or Aurora access and Auth0 in an untracked `.env.local`. AWS-backed views also need the matching AWS configuration. [Environment variables and provider setup](https://github.com/hraparla06/MySQLytix/blob/69e10f7/README.md#start-the-dashboard)
+
+```bash
+git clone https://github.com/hraparla06/MySQLytix.git
+cd MySQLytix
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000) to explore metrics, slow queries, and index usage.
+
+## Explore the code
+
+| Area | Where to start |
 | --- | --- |
-| `docker compose up --build` | Build and start the local stack |
-| `docker compose logs -f` | Follow service logs |
-| `docker compose down` | Stop the local stack |
-| `npm ci && npm run dev` | Start the dashboard in development mode |
-
-Docker packages the local services. Kubernetes on Amazon EKS runs the cloud deployment, with Terraform defining infrastructure and IAM access. The dashboard also supports CloudWatch monitoring and alarms, S3 report exports, and optional Bedrock or SageMaker query suggestions.
+| Telemetry sources | [CloudWatch metrics](app/api/metrics/cloudwatch/route.ts) and [MySQL query digests](app/api/metrics/slow-queries/route.ts) |
+| Query diagnosis | [EXPLAIN endpoint](app/api/query-optimization/explain/route.ts) and [query analysis UI](app/query-analysis/page.tsx) |
+| Database selection | [Profile manager](lib/database/profiles.ts) and [switcher design](docs/multi-database-switcher-mvp-plan.md) |
